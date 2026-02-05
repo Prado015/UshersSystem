@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usher Admin System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Enhanced Background -->
+  <div class="bg-container">
+    <div class="bg-gradient"></div>
+    <div class="grid-overlay"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="ush_logo.png" alt="Logo" class="sidebar-logo">
+      </div>
+      <h2 class="sidebar-title">USHER<br>ADMIN</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" data-page="dashboard" class="nav-item active">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text">Dashboard</span>
+      </a>
+      <a href="#" data-page="attendance" class="nav-item">
+        <span class="nav-icon">✓</span>
+        <span class="nav-text">Attendance</span>
+      </a>
+      <a href="#" data-page="ushers" class="nav-item">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Ushers</span>
+      </a>
+      <a href="#" data-page="visitors" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-text">Visitors</span>
+      </a>
+      <a href="#" data-page="reports" class="nav-item">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">Reports</span>
+      </a>
+      <a href="#" data-page="settings" class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-text">Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-section">
+        <h4 class="sidebar-section-title">Quick Access</h4>
+        <a href="#" data-page="usher-checkin" class="sidebar-link">
+          <span class="link-icon">✓</span>
+          <span>Usher Check-in</span>
+        </a>
+        <a href="#" data-page="visitor-form" class="sidebar-link">
+          <span class="link-icon">📝</span>
+          <span>Visitor Form</span>
+        </a>
+      </div>
+      
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+        <div class="admin-info">
+          <div class="admin-name">Administrator</div>
+          <div class="admin-role">System Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Page Container -->
+  <main class="main-content">
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page-content active">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Overview of system activity</p>
+        </div>
+        <div class="header-right">
+          <div class="date-time" id="current-datetime"></div>
+          <button class="btn-refresh" onclick="refreshData()">
+            <span class="refresh-icon">🔄</span>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-content">
+            <div class="stat-value" id="total-ushers">0</div>
+            <div class="stat-label">Total Ushers</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">✓</div>
+          <div class="stat-content">
+            <div class="stat-value" id="on-duty-ushers">0</div>
+            <div class="stat-label">On Duty</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">👨‍👩‍👧‍👦</div>
+          <div class="stat-content">
+            <div class="stat-value" id="total-visitors">0</div>
+            <div class="stat-label">Total Visitors</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-content">
+            <div class="stat-value" id="today-attendance">0</div>
+            <div class="stat-label">Today's Attendance</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Recent Activity</h3>
+          </div>
+          <div class="activity-list" id="recent-activity">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Services Today</h3>
+          </div>
+          <div class="services-list" id="services-today">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE PAGE -->
+    <div id="page-attendance" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Attendance Records</h1>
+          <p class="page-subtitle">View and manage attendance history</p>
+        </div>
+        <div class="header-right">
+          <div class="date-time" id="current-datetime-att"></div>
+          <button class="btn-refresh" onclick="refreshData()">
+            <span class="refresh-icon">🔄</span>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div class="panel filters-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Filters</h3>
+        </div>
+        <div class="filters-content">
+          <div class="filter-group">
+            <label class="filter-label">Service</label>
+            <select class="filter-select" id="filter-service">
+              <option value="">All Services</option>
+              <option value="SundayService">Sunday Service</option>
+              <option value="Wednesday Bible Study">Wednesday Bible Study</option>
+              <option value="Youth Friday Service">Youth Friday Service</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Date Range</label>
+            <select class="filter-select" id="filter-date">
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-select" id="filter-status">
+              <option value="">All Status</option>
+              <option value="On Duty">On Duty</option>
+              <option value="Checked Out">Checked Out</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Section</label>
+            <select class="filter-select" id="filter-section">
+              <option value="">All Sections</option>
+              <option value="Main Entrance">Main Entrance</option>
+              <option value="Ladies Area">Ladies Area</option>
+              <option value="Mens Area">Mens Area</option>
+              <option value="Back Area">Back Area</option>
+              <option value="Parking">Parking</option>
+              <option value="Ushers Table">Chairs</option>
+              <option value="Ushers Table">Ushers Table</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <button class="btn-apply-filters" onclick="applyFilters()">Apply Filters</button>
+            <button class="btn-reset-filters" onclick="resetFilters()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card-small">
+          <div class="stat-small-icon">👥</div>
+          <div class="stat-small-value" id="filtered-total">0</div>
+          <div class="stat-small-label">Total Records</div>
+        </div>
+
+        <div class="stat-card-small">
+          <div class="stat-small-icon">✓</div>
+          <div class="stat-small-value" id="filtered-on-duty">0</div>
+          <div class="stat-small-label">On Duty</div>
+        </div>
+
+        <div class="stat-card-small">
+          <div class="stat-small-icon">↩</div>
+          <div class="stat-small-value" id="filtered-checked-out">0</div>
+          <div class="stat-small-label">Checked Out</div>
+        </div>
+
+        <div class="stat-card-small">
+          <div class="stat-small-icon">⏱️</div>
+          <div class="stat-small-value" id="filtered-avg-duration">0h</div>
+          <div class="stat-small-label">Avg Duration</div>
+        </div>
+      </div>
+
+      <div class="panel attendance-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Attendance Records</h3>
+          <div class="panel-actions">
+            <input type="text" class="search-input" placeholder="Search..." id="search-attendance">
+            <button class="btn-panel-action" onclick="exportAttendance()">📊 Export CSV</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="attendance-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Usher ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Section</th>
+                <th>Service</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-table-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USHERS PAGE -->
+    <div id="page-ushers" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Ushers Management</h1>
+          <p class="page-subtitle">Manage usher information and assignments</p>
+        </div>
+        <div class="header-right">
+          <button class="btn-refresh" onclick="refreshData()">
+            <span class="refresh-icon">🔄</span>
+            Refresh
+          </button>
+          <button class="btn-primary" onclick="openAddUsherModal()">+ Add Usher</button>
+        </div>
+      </header>
+
+      <div class="panel ushers-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Ushers List</h3>
+          <div class="panel-actions">
+            <input type="text" class="search-input" placeholder="Search..." id="search-ushers">
+            <select class="filter-select" id="filter-ushers-status">
+              <option value="">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="ushers-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th>Assigned Section</th>
+                <th>Status</th>
+                <th>Date Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ushers-table-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISITORS PAGE -->
+    <div id="page-visitors" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Visitors Management</h1>
+          <p class="page-subtitle">View and manage visitor information</p>
+        </div>
+        <div class="header-right">
+          <button class="btn-refresh" onclick="refreshData()">
+            <span class="refresh-icon">🔄</span>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div class="panel filters-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Filters</h3>
+        </div>
+        <div class="filters-content">
+          <div class="filter-group">
+            <label class="filter-label">Date Range</label>
+            <select class="filter-select" id="filter-visitor-date">
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select class="filter-select" id="filter-visitor-status">
+              <option value="">All Status</option>
+              <option value="Checked In">Checked In</option>
+              <option value="Checked Out">Checked Out</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <button class="btn-apply-filters" onclick="applyVisitorFilters()">Apply Filters</button>
+            <button class="btn-reset-filters" onclick="resetVisitorFilters()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel visitors-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Visitors Records</h3>
+          <div class="panel-actions">
+            <input type="text" class="search-input" placeholder="Search..." id="search-visitors">
+            <button class="btn-panel-action" onclick="exportVisitors()">📊 Export CSV</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="visitors-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Purpose</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="visitors-table-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div id="page-reports" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Reports</h1>
+          <p class="page-subtitle">Generate and view detailed reports</p>
+        </div>
+        <div class="header-right">
+          <button class="btn-refresh" onclick="refreshData()">
+            <span class="refresh-icon">🔄</span>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div class="reports-grid">
+        <div class="panel report-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Attendance Report</h3>
+          </div>
+          <div class="report-form">
+            <div class="filter-group">
+              <label class="filter-label">Date Range</label>
+              <input type="date" class="filter-select" id="report-start-date">
+              <input type="date" class="filter-select" id="report-end-date">
+            </div>
+            <button class="btn-primary" onclick="generateAttendanceReport()">Generate Report</button>
+          </div>
+        </div>
+
+        <div class="panel report-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Visitor Report</h3>
+          </div>
+          <div class="report-form">
+            <div class="filter-group">
+              <label class="filter-label">Date Range</label>
+              <input type="date" class="filter-select" id="report-visitor-start">
+              <input type="date" class="filter-select" id="report-visitor-end">
+            </div>
+            <button class="btn-primary" onclick="generateVisitorReport()">Generate Report</button>
+          </div>
+        </div>
+
+        <div class="panel report-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Usher Performance</h3>
+          </div>
+          <div class="report-form">
+            <div class="filter-group">
+              <label class="filter-label">Usher</label>
+              <select class="filter-select" id="report-usher-select">
+                <option value="">All Ushers</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="generateUsherReport()">Generate Report</button>
+          </div>
+        </div>
+
+        <div class="panel report-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Sectional Report</h3>
+          </div>
+          <div class="report-form">
+            <div class="filter-group">
+              <label class="filter-label">Section</label>
+              <select class="filter-select" id="report-section-select">
+                <option value="">All Sections</option>
+                <option value="Main Entrance">Main Entrance</option>
+                <option value="Ladies Area">Ladies Area</option>
+                <option value="Mens Area">Mens Area</option>
+                <option value="Back Area">Back Area</option>
+                <option value="Parking">Parking</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="generateSectionReport()">Generate Report</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Generated Reports</h3>
+        </div>
+        <div class="reports-list" id="reports-list">
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Configure system settings</p>
+        </div>
+      </header>
+
+      <div class="settings-grid">
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">General Settings</h3>
+          </div>
+          <div class="settings-form">
+            <div class="form-group">
+              <label class="form-label">Church Name</label>
+              <input type="text" class="form-input" id="setting-church-name" placeholder="Enter church name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Church Email</label>
+              <input type="email" class="form-input" id="setting-church-email" placeholder="Enter email">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Church Phone</label>
+              <input type="tel" class="form-input" id="setting-church-phone" placeholder="Enter phone">
+            </div>
+            <button class="btn-primary" onclick="saveGeneralSettings()">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Service Settings</h3>
+          </div>
+          <div class="settings-form">
+            <div class="form-group">
+              <label class="form-label">Services</label>
+              <div id="services-list"></div>
+              <button class="btn-secondary" onclick="addServiceModal()">+ Add Service</button>
+            </div>
+            <button class="btn-primary" onclick="saveServiceSettings()">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Section Settings</h3>
+          </div>
+          <div class="settings-form">
+            <div class="form-group">
+              <label class="form-label">Sections</label>
+              <div id="sections-list"></div>
+              <button class="btn-secondary" onclick="addSectionModal()">+ Add Section</button>
+            </div>
+            <button class="btn-primary" onclick="saveSectionSettings()">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">System Settings</h3>
+          </div>
+          <div class="settings-form">
+            <div class="form-group">
+              <label class="form-label">Theme</label>
+              <select class="form-input" id="setting-theme">
+                <option value="dark">Dark Mode</option>
+                <option value="light">Light Mode</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Auto Backup (Days)</label>
+              <input type="number" class="form-input" id="setting-backup-interval" min="1" max="30" placeholder="7">
+            </div>
+            <button class="btn-primary" onclick="saveSystemSettings()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USHER CHECKIN PAGE -->
+    <div id="page-usher-checkin" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Usher Self Check-in</h1>
+          <p class="page-subtitle">Check in or out from your shift</p>
+        </div>
+      </header>
+
+      <div class="checkin-container">
+        <div class="panel checkin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Check-in Form</h3>
+          </div>
+          <div class="checkin-form">
+            <div class="form-group">
+              <label class="form-label">Usher ID</label>
+              <input type="text" class="form-input" id="checkin-usher-id" placeholder="Enter your ID">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Service Type</label>
+              <select class="form-input" id="checkin-service">
+                <option value="">Select Service</option>
+                <option value="SundayService">Sunday Service</option>
+                <option value="Wednesday Bible Study">Wednesday Bible Study</option>
+                <option value="Youth Friday Service">Youth Friday Service</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assigned Section</label>
+              <select class="form-input" id="checkin-section">
+                <option value="">Select Section</option>
+                <option value="Main Entrance">Main Entrance</option>
+                <option value="Ladies Area">Ladies Area</option>
+                <option value="Mens Area">Mens Area</option>
+                <option value="Back Area">Back Area</option>
+                <option value="Parking">Parking</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="submitCheckin()">Check In</button>
+            <button class="btn-secondary" onclick="submitCheckout()">Check Out</button>
+          </div>
+        </div>
+
+        <div class="panel checkin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Your Status</h3>
+          </div>
+          <div class="status-display" id="status-display">
+            <p>No active check-in</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISITOR FORM PAGE -->
+    <div id="page-visitor-form" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Visitor Registration</h1>
+          <p class="page-subtitle">Register as a visitor</p>
+        </div>
+      </header>
+
+      <div class="visitor-form-container">
+        <div class="panel visitor-form-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Visitor Information</h3>
+          </div>
+          <form class="visitor-form" id="visitor-form">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" class="form-input" id="visitor-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" id="visitor-email">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" class="form-input" id="visitor-phone" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <textarea class="form-input" id="visitor-address" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Purpose of Visit *</label>
+              <select class="form-input" id="visitor-purpose" required>
+                <option value="">Select Purpose</option>
+                <option value="Worship">Worship</option>
+                <option value="Event">Event</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">How did you hear about us?</label>
+              <select class="form-input" id="visitor-source">
+                <option value="">Select...</option>
+                <option value="Friend">Friend</option>
+                <option value="Family">Family</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary" onclick="submitVisitorForm(event)">Submit</button>
+            <button type="reset" class="btn-secondary">Clear Form</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEAT MAP PAGE -->
+    <div id="page-seat-map" class="page-content">
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="page-title">Seat Map</h1>
+          <p class="page-subtitle">View and manage seating arrangements</p>
+        </div>
+      </header>
+
+      <div class="panel seat-map-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Church Layout</h3>
+        </div>
+        <div class="seat-map-container" id="seat-map-container">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODALS -->
+  
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Check Out Usher</h3>
+        <button class="modal-close" onclick="closeCheckoutModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to check out <strong id="checkout-usher-name"></strong>?</p>
+        <div class="checkout-info">
+          <div class="info-row">
+            <span>Time In:</span>
+            <span id="checkout-time-in"></span>
+          </div>
+          <div class="info-row">
+            <span>Duration:</span>
+            <span id="checkout-duration"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeCheckoutModal()">Cancel</button>
+        <button class="btn-primary" onclick="confirmCheckout()">Confirm Check Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Usher Modal -->
+  <div id="add-usher-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Usher</h3>
+        <button class="modal-close" onclick="closeAddUsherModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="usher-new-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="tel" class="form-input" id="usher-new-phone">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="usher-new-email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-input" id="usher-new-type">
+            <option value="Regular">Regular</option>
+            <option value="Lead">Lead</option>
+            <option value="Assistant">Assistant</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Section</label>
+          <select class="form-input" id="usher-new-section">
+            <option value="">Select Section</option>
+            <option value="Main Entrance">Main Entrance</option>
+            <option value="Ladies Area">Ladies Area</option>
+            <option value="Mens Area">Mens Area</option>
+            <option value="Back Area">Back Area</option>
+            <option value="Parking">Parking</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeAddUsherModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveNewUsher()">Add Usher</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
